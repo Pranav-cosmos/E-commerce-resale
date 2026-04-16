@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sell an Item | CampusCart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="container nav-container">
+            <div class="logo">
+                <a href="index.html" style="display:flex; align-items:center; gap:0.5rem">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                    CampusCart
+                </a>
+            </div>
+            <nav class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="buyer.html">Browse</a>
+                <a href="seller.html" class="active">Sell</a>
+                <a href="requests.html">Requests</a>
+                <a href="chat.html">💬</a>
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">🌙</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container section">
+        <div style="max-width: 650px; margin: 0 auto; background-color: var(--card-bg); padding: 2.5rem; border-radius: 1rem; box-shadow: var(--shadow-sm); border: 1px solid var(--border-color);">
+            <h1 style="margin-bottom: 0.5rem;">List Your Item</h1>
+            <p class="text-muted" style="margin-bottom: 2rem;">Help another student and earn some cash. Provide details about your item below.</p>
+            
+            <form onsubmit="event.preventDefault(); alert('Item Listed Successfully! Buyers can now find it.'); window.location.href='buyer.html';">
+                <div class="form-group">
+                    <label for="productName">Product Name</label>
+                    <input type="text" id="productName" placeholder="e.g., Soldering Iron Kit" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category" required>
+                        <option value="">Select a category</option>
+                        <option value="electronics">Electronics & Circuits</option>
+                        <option value="mechanical">Mechanical & Tools</option>
+                        <option value="books">Textbooks & Notes</option>
+                        <option value="misc">Other</option>
+                    </select>
+                </div>
+
+                <!-- Advanced Item Specifics Section -->
+                <div style="background-color: var(--bg-color); padding: 1.5rem; border-radius: 0.75rem; border: 1px solid var(--border-color); margin-bottom: 1.5rem;">
+                    <h3 style="margin-bottom: 1rem; font-size: 1rem;">📋 Item Specifics</h3>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="brand">Brand / Manufacturer</label>
+                            <input type="text" id="brand" placeholder="e.g., Arduino, Samsung">
+                        </div>
+                        
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="model">Model Number</label>
+                            <input type="text" id="model" placeholder="e.g., Uno R3, Galaxy M32">
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="condition">Condition</label>
+                            <select id="condition" required>
+                                <option value="">Select condition</option>
+                                <option value="brand-new">Brand New (Sealed)</option>
+                                <option value="like-new">Like New (Barely Used)</option>
+                                <option value="good">Good (Minor Wear)</option>
+                                <option value="fair">Fair (Visible Wear)</option>
+                                <option value="for-parts">For Parts / Not Working</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="age">How Old Is It?</label>
+                            <select id="age">
+                                <option value="">Select age</option>
+                                <option value="0-3">Less than 3 months</option>
+                                <option value="3-6">3 - 6 months</option>
+                                <option value="6-12">6 months - 1 year</option>
+                                <option value="12+">Over 1 year</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 1rem;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="specs">Technical Specifications</label>
+                            <textarea id="specs" rows="3" placeholder="Include key details: &#10;• RAM / storage&#10;• Voltage / wattage ratings&#10;• Dimensions or sizes&#10;• Components included"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="price">Expected Price (₹)</label>
+                    <input type="number" id="price" placeholder="e.g., 500" required min="0">
+                </div>
+
+                <!-- Requirement #3: Live character counter for a form text area -->
+                <div class="form-group">
+                    <label for="productDesc">Product Description & Condition Notes</label>
+                    <textarea id="productDesc" rows="4" maxlength="200" placeholder="Mention how old it is, if any parts are missing, and general condition..." required></textarea>
+                    <div class="char-counter" id="charCount">0 / 200</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Your Contact Number (For Buyers)</label>
+                    <input type="text" id="phone" placeholder="+91 00000 00000" required>
+                    <small class="text-muted" style="display: block; margin-top: 0.25rem;">This will only be revealed if you accept a buyer's offer via chat.</small>
+                </div>
+
+                <div class="form-group" style="margin-top: 2rem;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem;">Post Listing</button>
+                </div>
+                <!-- Disclaimer for COD -->
+                <div style="margin-top: 1rem; padding: 1rem; background-color: rgba(59, 130, 246, 0.1); border-radius: 0.5rem; font-size: 0.875rem;">
+                    <strong>ℹ️ Reminder:</strong> All transactions are Cash On Delivery. Arrange meetups at safe campus locations like the cafeteria or library.
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- SEO Best Practices: Descriptive title & meta description -->
+    <title>CampusCart - Campus E-Commerce Platform</title>
+    <meta name="description" content="Buy and sell second-hand electronics and mechanical components exclusively on your college campus securely with COD.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="container nav-container">
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                CampusCart
+            </div>
+            <nav class="nav-links">
+                <a href="index.html" class="active">Home</a>
+                <a href="buyer.html">Browse</a>
+                <a href="seller.html">Sell</a>
+                <a href="requests.html">Requests</a>
+                <a href="#faq">FAQ</a>
+                <a href="chat.html">💬</a>
+                <a href="login.html" class="btn btn-primary" style="padding: 0.4rem 1rem; font-size: 0.875rem;">Login</a>
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">🌙</button>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Requirement #1: Responsive landing page with hero, features, testimonials, CTA -->
+        <section class="hero">
+            <div class="container">
+                <h1>The smartest way to trade on campus</h1>
+                <p>Buy and sell second-hand electronics, lab equipment, and mechanical components directly with other students.</p>
+                <div class="hero-buttons">
+                    <a href="buyer.html" class="btn btn-primary">Start Buying</a>
+                    <a href="seller.html" class="btn btn-outline">Sell Your Gear</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="section container">
+            <h2>Why Use CampusCart?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🎓</div>
+                    <h3>Campus Exclusive</h3>
+                    <p>Only verified students from your hostel or college can trade, ensuring a safe environment.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🤝</div>
+                    <h3>Easy Negotiation</h3>
+                    <p>Found something you like? Make an offer and negotiate price directly before meeting.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💵</div>
+                    <h3>Cash On Delivery</h3>
+                    <p>Inspect the item in person and hand over the cash. No complex online payments needed.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section testimonials container">
+            <h2>What Students Say</h2>
+            <div class="features-grid">
+                <div class="testimonial-card">
+                    <p>"I found a half-price Arduino kit just two days before my final project was due. Lifesaver!"</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">R</div>
+                        <div>
+                            <strong>Rahul K.</strong>
+                            <div class="text-muted">3rd Year ECE</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <p>"Sold my old lab coat and goggles within an hour of posting. The platform is super easy to use."</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">S</div>
+                        <div>
+                            <strong>Sneha P.</strong>
+                            <div class="text-muted">2nd Year Mech</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Requirement #2: Collapsible FAQ section -->
+        <section id="faq" class="section container">
+            <h2 style="text-align: center;">Frequently Asked Questions</h2>
+            <div class="faq-list">
+                <div class="faq-item">
+                    <button class="faq-question">How does Cash on Delivery work on campus?</button>
+                    <div class="faq-answer">
+                        <p>Once you and the seller agree on a price, you will receive each other's phone numbers. You can coordinate to meet at the library, hostel gate, or cafeteria. Hand over the cash only after inspecting the item.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">What can I sell here?</button>
+                    <div class="faq-answer">
+                        <p>We focus on study materials and hardware: microcontrollers (Arduino, Raspberry Pi), textbooks, mechanical drawing kits, lab equipment, and general electronics.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">Is there any platform fee?</button>
+                    <div class="faq-answer">
+                        <p>No! CampusCart is completely free to use for all students. We just want to make campus trading easier.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="logo" style="justify-content: center; margin-bottom: 1rem;">
+                CampusCart
+            </div>
+            <p class="text-muted">&copy; 2026 CampusCart. Built for College Students.</p>
+            <div class="footer-links">
+                <a href="terms.html" class="text-muted">Terms & Conditions</a>
+                <a href="mailto:support@campuscart.edu" class="text-muted">Contact Support</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
