@@ -5,21 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Requests Board | CampusCart</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="../shared/styles.css">
 </head>
 <body>
     <header>
         <div class="container nav-container">
             <div class="logo">
-                <a href="index.html" style="display:flex; align-items:center; gap:0.5rem">
+                <a href="../home/index.html" style="display:flex; align-items:center; gap:0.5rem">
                     CampusCart
                 </a>
             </div>
             <nav class="nav-links">
-                <a href="index.html">Home</a>
-                <a href="buyer.html">Browse</a>
-                <a href="seller.html">Sell</a>
-                <a href="requests.html" class="active">Requests Board</a>
+                <a href="../home/index.html">Home</a>
+                <a href="../buyer/index.html">Browse</a>
+                <a href="../seller/index.html">Sell</a>
+                <a href="../requests/index.html" class="active">Requests Board</a>
                 <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">🌙</button>
             </nav>
         </div>
@@ -50,7 +50,7 @@
                         <div style="font-size: 0.875rem; color: var(--text-muted);">Willing to pay</div>
                         <div style="font-size: 1.25rem; font-weight: 700;">₹1500 - ₹3000</div>
                     </div>
-                    <a href="chat.html?chatId=monreq" class="btn btn-outline" style="padding: 0.5rem 1rem;">I have this!</a>
+                    <a href="../chat/index.html?chatId=monreq" class="btn btn-outline" style="padding: 0.5rem 1rem;">I have this!</a>
                 </div>
             </div>
 
@@ -67,7 +67,7 @@
                         <div style="font-size: 0.875rem; color: var(--text-muted);">Willing to pay</div>
                         <div style="font-size: 1.25rem; font-weight: 700;">₹200 - ₹350</div>
                     </div>
-                    <a href="chat.html?chatId=bookreq" class="btn btn-outline" style="padding: 0.5rem 1rem;">I have this!</a>
+                    <a href="../chat/index.html?chatId=bookreq" class="btn btn-outline" style="padding: 0.5rem 1rem;">I have this!</a>
                 </div>
             </div>
 
@@ -107,12 +107,8 @@
         </div>
     </div>
 
-    <script src="script.js"></script>
-    <script>
-        // Inline script exclusively for handling this specific modal logic
-        const modal = document.getElementById('addRequestModal');
-        document.getElementById('openRequestModal').addEventListener('click', () => modal.classList.add('active'));
-        document.getElementById('closeReqModal').addEventListener('click', () => modal.classList.remove('active'));
-    </script>
+    <script src="../shared/script.js"></script>
+    
+    <script src="requests.js"></script>
 </body>
 </html>

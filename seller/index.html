@@ -5,23 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sell an Item | CampusCart</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="../shared/styles.css">
 </head>
 <body>
     <header>
         <div class="container nav-container">
             <div class="logo">
-                <a href="index.html" style="display:flex; align-items:center; gap:0.5rem">
+                <a href="../home/index.html" style="display:flex; align-items:center; gap:0.5rem">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
                     CampusCart
                 </a>
             </div>
             <nav class="nav-links">
-                <a href="index.html">Home</a>
-                <a href="buyer.html">Browse</a>
-                <a href="seller.html" class="active">Sell</a>
-                <a href="requests.html">Requests</a>
-                <a href="chat.html">💬</a>
+                <a href="../home/index.html">Home</a>
+                <a href="../buyer/index.html">Browse</a>
+                <a href="../seller/index.html" class="active">Sell</a>
+                <a href="../requests/index.html">Requests</a>
+                <a href="../chat/index.html">💬</a>
                 <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">🌙</button>
             </nav>
         </div>
@@ -32,7 +32,7 @@
             <h1 style="margin-bottom: 0.5rem;">List Your Item</h1>
             <p class="text-muted" style="margin-bottom: 2rem;">Help another student and earn some cash. Provide details about your item below.</p>
             
-            <form onsubmit="event.preventDefault(); alert('Item Listed Successfully! Buyers can now find it.'); window.location.href='buyer.html';">
+            <form onsubmit="event.preventDefault(); alert('Item Listed Successfully! Buyers can now find it.'); window.location.href='../buyer/index.html';">
                 <div class="form-group">
                     <label for="productName">Product Name</label>
                     <input type="text" id="productName" placeholder="e.g., Soldering Iron Kit" required>
@@ -127,6 +127,6 @@
         </div>
     </main>
 
-    <script src="script.js"></script>
+    <script src="../shared/script.js"></script>
 </body>
 </html>

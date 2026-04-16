@@ -33,20 +33,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 localStorage.setItem('user-email', emailField);
                 
                 alert('Login Successful via Supabase! Redirecting...');
-                window.location.href = 'index.html';
+                window.location.href = '../home/index.html';
             }, 1000);
         });
     }
 
     // Protect certain pages via simple JS redirect (for UI demo purposes)
-    const protectedPages = ['buyer.html', 'seller.html', 'chat.html', 'requests.html', 'admin.html'];
-    const currentPath = window.location.pathname.split('/').pop();
+    const protectedPages = ['buyer', 'seller', 'chat', 'requests', 'admin'];
+    const currentPath = window.location.pathname.split('/').slice(-2, -1)[0]; // get the folder name
     
     // Commenting out the strict redirect so you can view all pages without forcing login
     // but demonstrating the architecture:
     /*
     if (protectedPages.includes(currentPath) && !localStorage.getItem('sb-token')) {
-        window.location.href = 'login.html';
+        window.location.href = '../login/index.html';
     }
     */
 });

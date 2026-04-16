@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages | CampusCart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/styles.css">
+    
+    <link rel="stylesheet" href="chat.css">
+</head>
+<body>
+    <header>
+        <div class="container nav-container" style="max-width: 100%;">
+            <div class="logo">
+                <a href="../home/index.html" style="display:flex; align-items:center; gap:0.5rem">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                    CampusCart
+                </a>
+            </div>
+            <nav class="nav-links">
+                <a href="../home/index.html">Home</a>
+                <a href="../buyer/index.html">Browse</a>
+                <a href="../requests/index.html">Requests</a>
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">🌙</button>
+            </nav>
+        </div>
+    </header>
+
+    <div class="chat-layout">
+        <!-- Left Sidebar: Conversation List -->
+        <div class="chat-sidebar">
+            <div class="chat-sidebar-header">
+                <h3 style="margin-bottom: 0.75rem;">Messages</h3>
+                <input type="text" class="chat-search" placeholder="Search conversations...">
+            </div>
+            <div class="conversation-list">
+                <!-- Conversation 1 - Active -->
+                <div class="conversation-item active" onclick="switchConversation(this, 'rahul')">
+                    <div class="conv-avatar">RK</div>
+                    <div class="conv-info">
+                        <div class="conv-name">Rahul K.</div>
+                        <div class="conv-preview">Sure, ₹900 works for me</div>
+                    </div>
+                    <div class="conv-meta">
+                        <div class="conv-time">10:30 AM</div>
+                        <div class="conv-badge">2</div>
+                    </div>
+                </div>
+                <!-- Conversation 2 -->
+                <div class="conversation-item" onclick="switchConversation(this, 'sneha')">
+                    <div class="conv-avatar" style="background: linear-gradient(135deg, #ec4899, #f97316);">SP</div>
+                    <div class="conv-info">
+                        <div class="conv-name">Sneha P.</div>
+                        <div class="conv-preview">Is the drawing kit still available?</div>
+                    </div>
+                    <div class="conv-meta">
+                        <div class="conv-time">Yesterday</div>
+                    </div>
+                </div>
+                <!-- Conversation 3 -->
+                <div class="conversation-item" onclick="switchConversation(this, 'aman')">
+                    <div class="conv-avatar" style="background: linear-gradient(135deg, #22c55e, #06b6d4);">AS</div>
+                    <div class="conv-info">
+                        <div class="conv-name">Aman S.</div>
+                        <div class="conv-preview">Deal done! See you at the cafeteria</div>
+                    </div>
+                    <div class="conv-meta">
+                        <div class="conv-time">Apr 13</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel: Active Chat -->
+        <div class="chat-main">
+            <!-- Chat Header -->
+            <div class="chat-header">
+                <div class="chat-header-left" id="chatHeaderLeft">
+                    <div class="conv-avatar">RK</div>
+                    <div class="chat-header-info">
+                        <h4>Rahul K.</h4>
+                        <span>3rd Year ECE • Online</span>
+                    </div>
+                </div>
+                <div id="chatHeaderRight" style="display:flex; gap: 0.5rem; align-items: center;">
+                    <span style="font-size: 0.8rem; color:var(--success-color); font-weight:600;">● Online</span>
+                </div>
+            </div>
+
+            <!-- Item Context Bar -->
+            <div class="item-context" id="itemContextBar">
+                <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" alt="Arduino Kit">
+                <div>
+                    <strong>Arduino Uno R3 Starter Kit</strong>
+                    <span class="text-muted"> — Asking ₹1,200</span>
+                </div>
+            </div>
+
+            <!-- Messages -->
+            <div class="messages-area" id="messagesArea">
+                <div class="message received">
+                    Hey! I saw your listing for the Arduino kit. Is it still available?
+                    <span class="msg-time">10:12 AM</span>
+                </div>
+
+                <div class="message sent">
+                    Yes it is! I used it for the IoT lab last semester. Everything works fine.
+                    <span class="msg-time">10:14 AM</span>
+                </div>
+
+                <div class="message received">
+                    Cool. Does it include the USB cable and the sensor pack?
+                    <span class="msg-time">10:15 AM</span>
+                </div>
+
+                <div class="message sent">
+                    USB cable yes. Sensor pack has 3 out of 5 sensors – the temperature, IR, and ultrasonic ones.
+                    <span class="msg-time">10:17 AM</span>
+                </div>
+
+                <div class="message received">
+                    Hmm, since 2 sensors are missing, would you consider ₹900?
+                    <span class="msg-time">10:20 AM</span>
+                </div>
+
+                <div class="message sent">
+                    Let me think... okay ₹900 sounds fair since they're missing.
+                    <span class="msg-time">10:22 AM</span>
+                </div>
+
+                <!-- Offer Proposal Card -->
+                <div class="offer-card" id="offerCard">
+                    <div style="font-size: 0.875rem; color: var(--text-muted);">Rahul proposed a deal</div>
+                    <div class="offer-amount">₹900</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem;">Arduino Uno R3 Starter Kit • COD</div>
+                    <div class="offer-actions">
+                        <button class="offer-accept" id="acceptOfferBtn">✓ Accept Deal</button>
+                        <button class="offer-decline" id="declineOfferBtn">✕ Decline</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Input -->
+            <div class="chat-input-bar">
+                <button class="propose-offer-btn" id="proposeOfferBtn" title="Propose a price">💰</button>
+                <input type="text" placeholder="Type your message..." id="chatInput">
+                <button class="chat-send-btn" id="sendMsgBtn">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Propose Offer Modal -->
+    <div class="offer-modal-overlay" id="proposeOfferModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Propose a Final Price</h3>
+                <button class="close-modal" id="closeProposeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted" style="margin-bottom: 1rem;">Both parties must accept this offer before contact details are revealed.</p>
+                <form id="proposeForm">
+                    <div class="form-group">
+                        <label for="proposePrice">Your Final Offer (₹)</label>
+                        <input type="number" id="proposePrice" placeholder="e.g., 900" required min="1">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Send Offer to Chat</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="../shared/script.js"></script>
+    
+    <script src="chat.js"></script>
+</body>
+</html>
