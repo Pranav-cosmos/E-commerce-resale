@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | CampusCart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/styles.css">
+</head>
+<body style="display: flex; align-items: center; justify-content: center; background-color: var(--bg-color); min-height: 100vh; padding: 2rem;">
+    <div style="width: 100%; max-width: 500px; padding: 2.5rem; background-color: var(--card-bg); border-radius: 1rem; box-shadow: var(--shadow-md); border: 1px solid var(--border-color);">
+        <div class="logo" style="justify-content: center; margin-bottom: 2rem;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            CampusCart 
+        </div>
+        
+        <h2 style="text-align: center; margin-bottom: 0.5rem;">Create Account</h2>
+        <p class="text-muted" style="text-align: center; margin-bottom: 2rem; font-size: 0.875rem;">Join the PCCOE student marketplace.</p>
+
+        <form id="signupForm">
+            <div class="form-group">
+                <label for="fullName">Full Name</label>
+                <input type="text" id="fullName" placeholder="Rahul Kumar" required>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label for="email">College Email</label>
+                    <input type="email" id="email" placeholder="@pccoepune.org" required>
+                </div>
+                <div class="form-group">
+                    <label for="rollNumber">Roll Number</label>
+                    <input type="text" id="rollNumber" placeholder="ECE_045" required>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label for="department">Department</label>
+                    <input type="text" id="department" placeholder="Electronics" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="text" id="phone" placeholder="+91" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Create Password</label>
+                <input type="password" id="password" required style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: 0.5rem; font-family: inherit; background-color: var(--bg-color); color: var(--text-color);">
+            </div>
+            
+            <!-- Error Box -->
+            <div id="signupError" class="text-danger" style="display:none; font-size:0.875rem; margin-bottom:1rem; text-align:center; color:var(--danger-color);"></div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+        </form>
+
+        <div style="margin-top: 1.5rem; text-align: center; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+            <p class="text-muted" style="font-size: 0.875rem;">Already have an account? <a href="index.html" style="color: var(--primary-color); font-weight: 600;">Log in</a></p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../shared/script.js"></script>
+    <script src="signup.js"></script>
+</body>
+</html>

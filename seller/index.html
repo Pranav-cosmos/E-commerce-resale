@@ -32,7 +32,7 @@
             <h1 style="margin-bottom: 0.5rem;">List Your Item</h1>
             <p class="text-muted" style="margin-bottom: 2rem;">Help another student and earn some cash. Provide details about your item below.</p>
             
-            <form onsubmit="event.preventDefault(); alert('Item Listed Successfully! Buyers can now find it.'); window.location.href='../buyer/index.html';">
+            <form id="sellForm">
                 <div class="form-group">
                     <label for="productName">Product Name</label>
                     <input type="text" id="productName" placeholder="e.g., Soldering Iron Kit" required>
@@ -128,5 +128,7 @@
     </main>
 
     <script src="../shared/script.js"></script>
+    <script src="../shared/auth.js"></script>
+    <script src="seller.js"></script>
 </body>
 </html>

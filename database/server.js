@@ -155,6 +155,130 @@ app.post('/api/products', authenticateToken, async (req, res) => {
     }
 });
 
+
+// --- CHAT ROUTES ---
+
+// Get all conversations for the logged-in user
+app.get('/api/conversations', authenticateToken, async (req, res) => {
+    const userId = req.user.userId;
+    try {
+        const [rows] = await pool.execute(`
+            SELECT c.*,
+                   p.Title AS ProductTitle, p.Price AS ProductPrice, p.ImageUrl AS ProductImage,
+                   buyer.FullName  AS BuyerName,
+                   seller.FullName AS SellerName,
+                   seller.PhoneNumber AS SellerPhone,
+                   buyer.PhoneNumber  AS BuyerPhone,
+                   (SELECT MessageText FROM ChatMessages WHERE ConversationId = c.ConversationId ORDER BY SentAt DESC LIMIT 1) AS LastMessage,
+                   (SELECT SentAt     FROM ChatMessages WHERE ConversationId = c.ConversationId ORDER BY SentAt DESC LIMIT 1) AS LastMessageTime
+            FROM ChatConversations c
+            JOIN Users buyer  ON c.BuyerId  = buyer.UserId
+            JOIN Users seller ON c.SellerId = seller.UserId
+            LEFT JOIN Products p ON c.ProductId = p.ProductId
+            WHERE c.BuyerId = ? OR c.SellerId = ?
+            ORDER BY LastMessageTime DESC
+        `, [userId, userId]);
+        res.json(rows);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Failed to fetch conversations' });
+    }
+});
+
+// Get messages for a specific conversation
+app.get('/api/conversations/:id/messages', authenticateToken, async (req, res) => {
+    const userId = req.user.userId;
+    const convId  = req.params.id;
+    try {
+        // Full conversation details (with names, product info, phone)
+        const [conv] = await pool.execute(`
+            SELECT c.*,
+                   p.Title AS ProductTitle, p.Price AS ProductPrice, p.ImageUrl AS ProductImage,
+                   buyer.FullName  AS BuyerName,
+                   seller.FullName AS SellerName,
+                   seller.PhoneNumber AS SellerPhone,
+                   buyer.PhoneNumber  AS BuyerPhone
+            FROM ChatConversations c
+            JOIN Users buyer  ON c.BuyerId  = buyer.UserId
+            JOIN Users seller ON c.SellerId = seller.UserId
+            LEFT JOIN Products p ON c.ProductId = p.ProductId
+            WHERE c.ConversationId = ? AND (c.BuyerId = ? OR c.SellerId = ?)
+        `, [convId, userId, userId]);
+
+        if (conv.length === 0) return res.status(403).json({ error: 'Not your conversation' });
+
+        const [messages] = await pool.execute(`
+            SELECT m.*, u.FullName AS SenderName
+            FROM ChatMessages m
+            JOIN Users u ON m.SenderId = u.UserId
+            WHERE m.ConversationId = ?
+            ORDER BY m.SentAt ASC
+        `, [convId]);
+
+        res.json({ conversation: conv[0], messages });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Failed to fetch messages' });
+    }
+});
+
+// Create a new conversation (or return existing one)
+app.post('/api/conversations', authenticateToken, async (req, res) => {
+    const buyerId = req.user.userId;
+    const { productId } = req.body;
+    try {
+        // Already exists?
+        const [existing] = await pool.execute(
+            'SELECT * FROM ChatConversations WHERE ProductId = ? AND BuyerId = ?',
+            [productId, buyerId]
+        );
+        if (existing.length > 0) {
+            return res.json({ conversationId: existing[0].ConversationId, existing: true });
+        }
+
+        // Look up the seller
+        const [product] = await pool.execute('SELECT SellerId FROM Products WHERE ProductId = ?', [productId]);
+        if (product.length === 0) return res.status(404).json({ error: 'Product not found' });
+
+        const sellerId = product[0].SellerId;
+        if (sellerId === buyerId) return res.status(400).json({ error: 'Cannot chat with yourself' });
+
+        const [result] = await pool.execute(
+            'INSERT INTO ChatConversations (ProductId, BuyerId, SellerId) VALUES (?, ?, ?)',
+            [productId, buyerId, sellerId]
+        );
+        res.status(201).json({ conversationId: result.insertId, existing: false });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Failed to create conversation' });
+    }
+});
+
+// Send a message in a conversation
+app.post('/api/conversations/:id/messages', authenticateToken, async (req, res) => {
+    const userId = req.user.userId;
+    const convId  = req.params.id;
+    const { messageText, messageType } = req.body;
+    try {
+        // Verify membership
+        const [conv] = await pool.execute(
+            'SELECT * FROM ChatConversations WHERE ConversationId = ? AND (BuyerId = ? OR SellerId = ?)',
+            [convId, userId, userId]
+        );
+        if (conv.length === 0) return res.status(403).json({ error: 'Not your conversation' });
+
+        const [result] = await pool.execute(
+            'INSERT INTO ChatMessages (ConversationId, SenderId, MessageText, MessageType) VALUES (?, ?, ?, ?)',
+            [convId, userId, messageText, messageType || 'text']
+        );
+        res.status(201).json({ messageId: result.insertId });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Failed to send message' });
+    }
+});
+
+
 const PORT = 3000;
 app.listen(PORT, () => {
     console.log(`CampusCart Server running on port ${PORT}`);
