@@ -254,6 +254,36 @@ app.post('/api/conversations', authenticateToken, async (req, res) => {
     }
 });
 
+// Create a conversation for a request board item (buyer contacts requester)
+app.post('/api/conversations/request', authenticateToken, async (req, res) => {
+    const responderId = req.user.userId;
+    const { requesterId } = req.body;
+
+    if (!requesterId) return res.status(400).json({ error: 'requesterId is required' });
+    if (responderId === requesterId) return res.status(400).json({ error: 'Cannot chat with yourself' });
+
+    try {
+        // Check if a conversation already exists between these two without a product
+        const [existing] = await pool.execute(
+            'SELECT * FROM ChatConversations WHERE ProductId IS NULL AND ((BuyerId = ? AND SellerId = ?) OR (BuyerId = ? AND SellerId = ?))',
+            [responderId, requesterId, requesterId, responderId]
+        );
+        if (existing.length > 0) {
+            return res.json({ conversationId: existing[0].ConversationId, existing: true });
+        }
+
+        // Responder is acting as "seller" (has the item), requester is the "buyer" (wants the item)
+        const [result] = await pool.execute(
+            'INSERT INTO ChatConversations (ProductId, BuyerId, SellerId) VALUES (NULL, ?, ?)',
+            [requesterId, responderId]
+        );
+        res.status(201).json({ conversationId: result.insertId, existing: false });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Failed to create conversation' });
+    }
+});
+
 // Send a message in a conversation
 app.post('/api/conversations/:id/messages', authenticateToken, async (req, res) => {
     const userId = req.user.userId;
@@ -279,7 +309,186 @@ app.post('/api/conversations/:id/messages', authenticateToken, async (req, res) 
 });
 
 
+// --- ITEM REQUESTS BOARD ROUTES ---
+
+// Get all open requests (Protected)
+app.get('/api/requests', authenticateToken, async (req, res) => {
+    try {
+        const [rows] = await pool.execute(`
+            SELECT r.*, u.FullName AS RequesterName, u.Department AS RequesterDept
+            FROM ItemRequests r
+            JOIN Users u ON r.UserId = u.UserId
+            WHERE r.Status = 'open'
+            ORDER BY r.CreatedAt DESC
+        `);
+        res.json(rows);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Failed to fetch requests' });
+    }
+});
+
+// Create a new request (Protected)
+app.post('/api/requests', authenticateToken, async (req, res) => {
+    const userId = req.user.userId;
+    const { itemName, category, minPrice, maxPrice, description } = req.body;
+
+    if (!itemName || !category) {
+        return res.status(400).json({ error: 'Item name and category are required.' });
+    }
+
+    try {
+        const [result] = await pool.execute(
+            `INSERT INTO ItemRequests (UserId, ItemName, Category, MinPrice, MaxPrice, Description)
+             VALUES (?, ?, ?, ?, ?, ?)`,
+            [userId, itemName, category, minPrice || null, maxPrice || null, description || null]
+        );
+        res.status(201).json({ success: true, requestId: result.insertId });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Failed to create request' });
+    }
+});
+
+
+// --- OFFER ACCEPT / DECLINE ROUTES ---
+
+// Accept an offer in a conversation
+app.post('/api/conversations/:id/accept', authenticateToken, async (req, res) => {
+    const userId = req.user.userId;
+    const convId = req.params.id;
+    const { price } = req.body;
+
+    try {
+        // Verify membership
+        const [conv] = await pool.execute(
+            'SELECT * FROM ChatConversations WHERE ConversationId = ? AND (BuyerId = ? OR SellerId = ?)',
+            [convId, userId, userId]
+        );
+        if (conv.length === 0) return res.status(403).json({ error: 'Not your conversation' });
+
+        // Update conversation status
+        await pool.execute(
+            'UPDATE ChatConversations SET Status = ?, AgreedPrice = ?, ContactRevealed = TRUE WHERE ConversationId = ?',
+            ['agreed', price || null, convId]
+        );
+
+        // Insert system message
+        await pool.execute(
+            'INSERT INTO ChatMessages (ConversationId, SenderId, MessageText, MessageType) VALUES (?, ?, ?, ?)',
+            [convId, userId, `🎉 Deal accepted for ₹${parseInt(price).toLocaleString()}! Contact details have been revealed.`, 'system']
+        );
+
+        // Fetch both users' contact info
+        const [details] = await pool.execute(`
+            SELECT buyer.FullName AS BuyerName, buyer.PhoneNumber AS BuyerPhone,
+                   seller.FullName AS SellerName, seller.PhoneNumber AS SellerPhone
+            FROM ChatConversations c
+            JOIN Users buyer ON c.BuyerId = buyer.UserId
+            JOIN Users seller ON c.SellerId = seller.UserId
+            WHERE c.ConversationId = ?
+        `, [convId]);
+
+        res.json({ success: true, contacts: details[0] });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Failed to accept offer' });
+    }
+});
+
+// Decline an offer in a conversation
+app.post('/api/conversations/:id/decline', authenticateToken, async (req, res) => {
+    const userId = req.user.userId;
+    const convId = req.params.id;
+
+    try {
+        // Verify membership
+        const [conv] = await pool.execute(
+            'SELECT * FROM ChatConversations WHERE ConversationId = ? AND (BuyerId = ? OR SellerId = ?)',
+            [convId, userId, userId]
+        );
+        if (conv.length === 0) return res.status(403).json({ error: 'Not your conversation' });
+
+        // Insert system message — conversation stays active
+        await pool.execute(
+            'INSERT INTO ChatMessages (ConversationId, SenderId, MessageText, MessageType) VALUES (?, ?, ?, ?)',
+            [convId, userId, 'Offer was declined. Continue negotiating.', 'system']
+        );
+
+        res.json({ success: true });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Failed to decline offer' });
+    }
+});
+
+
+// --- DELETE A CONVERSATION ---
+
+app.delete('/api/conversations/:id', authenticateToken, async (req, res) => {
+    const userId = req.user.userId;
+    const convId = req.params.id;
+
+    try {
+        // Verify membership
+        const [conv] = await pool.execute(
+            'SELECT * FROM ChatConversations WHERE ConversationId = ? AND (BuyerId = ? OR SellerId = ?)',
+            [convId, userId, userId]
+        );
+        if (conv.length === 0) return res.status(403).json({ error: 'Not your conversation' });
+
+        // Delete conversation (ChatMessages will cascade-delete via FK)
+        await pool.execute('DELETE FROM ChatConversations WHERE ConversationId = ?', [convId]);
+
+        res.json({ success: true });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Failed to delete conversation' });
+    }
+});
+
+
 const PORT = 3000;
-app.listen(PORT, () => {
+
+const server = app.listen(PORT, () => {
     console.log(`CampusCart Server running on port ${PORT}`);
+});
+
+server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+        console.log(`Port ${PORT} is busy. Attempting to free it...`);
+        require('child_process').exec(
+            process.platform === 'win32'
+                ? `netstat -ano | findstr :${PORT} | findstr LISTENING`
+                : `lsof -ti:${PORT}`,
+            (error, stdout) => {
+                if (stdout) {
+                    const lines = stdout.trim().split('\n');
+                    lines.forEach(line => {
+                        const pid = process.platform === 'win32'
+                            ? line.trim().split(/\s+/).pop()
+                            : line.trim();
+                        if (pid && pid !== String(process.pid)) {
+                            try {
+                                process.kill(parseInt(pid), 'SIGTERM');
+                                console.log(`Killed process ${pid} on port ${PORT}`);
+                            } catch (e) { /* ignore */ }
+                        }
+                    });
+                    // Retry after a short delay
+                    setTimeout(() => {
+                        app.listen(PORT, () => {
+                            console.log(`CampusCart Server running on port ${PORT} (after retry)`);
+                        });
+                    }, 1500);
+                } else {
+                    console.error(`Could not find process on port ${PORT}. Please free it manually.`);
+                    process.exit(1);
+                }
+            }
+        );
+    } else {
+        console.error('Server error:', err);
+        process.exit(1);
+    }
 });

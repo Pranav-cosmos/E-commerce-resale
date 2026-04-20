@@ -62,5 +62,19 @@ CREATE TABLE IF NOT EXISTS ChatMessages (
     FOREIGN KEY (SenderId) REFERENCES Users(UserId) ON DELETE CASCADE
 );
 
+-- Table: ItemRequests (Requests Board)
+CREATE TABLE IF NOT EXISTS ItemRequests (
+    RequestId INT AUTO_INCREMENT PRIMARY KEY,
+    UserId INT NOT NULL,
+    ItemName VARCHAR(150) NOT NULL,
+    Category VARCHAR(50) NOT NULL,
+    MinPrice DECIMAL(10, 2),
+    MaxPrice DECIMAL(10, 2),
+    Description TEXT,
+    Status ENUM('open', 'fulfilled', 'closed') DEFAULT 'open',
+    CreatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (UserId) REFERENCES Users(UserId) ON DELETE CASCADE
+);
+
 -- Insert dummy admin for testing (password is exactly 'admin123' if hashed with bcrypt, you will need to register via UI to get proper hashes)
 -- Note: It is safer to just use the new UI strictly to register your users so they get hashed!
