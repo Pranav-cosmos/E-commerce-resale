@@ -126,24 +126,13 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Handle Negotiation Submission Logic (Mock logic for showing COD contact info)
+    // Handle Negotiation Submission Logic — redirect to real chat page
     const negotiateForm = document.getElementById('negotiateForm');
     if (negotiateForm) {
         negotiateForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            const offerInput = document.getElementById('offerPrice').value;
-            
-            if (offerInput) {
-                // Mock seller consent logic
-                // For demonstration, we assume any offer above 50 is "accepted" by the mock seller
-                
-                negotiateForm.style.display = 'none';
-                const success = document.getElementById('successMessage');
-                const contact = document.getElementById('contactInfo');
-                
-                success.style.display = 'block';
-                contact.style.display = 'block';
-            }
+            // The real negotiation happens in the chat page — redirect there
+            window.location.href = '../chat/index.html';
         });
     }
 

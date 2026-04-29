@@ -9,8 +9,10 @@ const API_URL = 'http://localhost:3000/api';
 document.addEventListener('DOMContentLoaded', () => {
 
     // 1. Route Protection Logic
-    const protectedPages = ['buyer', 'seller', 'chat', 'requests', 'admin'];
-    const currentFolderPath = window.location.pathname.split('/').slice(-2, -1)[0]; 
+    const protectedPages = ['buyer', 'seller', 'chat', 'requests'];
+    // Robust path detection — works with trailing slashes and file:// protocol
+    const pathParts = window.location.pathname.replace(/\/index\.html$/, '').split('/');
+    const currentFolderPath = pathParts[pathParts.length - 1] || pathParts[pathParts.length - 2] || '';
 
     const token = localStorage.getItem('cc-jwt-token');
 
@@ -50,10 +52,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 const data = await response.json();
 
                 if (response.ok) {
-                    // Success! Store the issued JWT token securely
+                    // Success! Store the issued JWT token and user info
                     localStorage.setItem('cc-jwt-token', data.token);
                     localStorage.setItem('user-email', data.user.email);
                     localStorage.setItem('user-name', data.user.name);
+                    localStorage.setItem('user-id', String(data.user.id));
                     
                     alert('Login Successful via MySQL! Redirecting...');
                     window.location.href = '../home/index.html';
@@ -95,10 +98,11 @@ document.addEventListener('DOMContentLoaded', () => {
             localStorage.removeItem('cc-jwt-token');
             localStorage.removeItem('user-email');
             localStorage.removeItem('user-name');
+            localStorage.removeItem('user-id');
             window.location.href = '../login/index.html';
         });
         navLinksContainer.appendChild(inlineLogoutBtn);
-    } else if (!userName && navLinksContainer && currentFolderPath !== 'login' && currentFolderPath !== 'signup') {
+    } else if (!userName && navLinksContainer && currentFolderPath !== 'login' && currentFolderPath !== 'signup' && currentFolderPath !== '') {
         // Show Login Button for guests
         const loginLink = document.createElement('a');
         loginLink.href = '../login/index.html';

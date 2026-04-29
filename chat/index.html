@@ -6,7 +6,6 @@
     <title>Messages | CampusCart</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../shared/styles.css">
-    
     <link rel="stylesheet" href="chat.css">
 </head>
 <body>
@@ -35,40 +34,7 @@
                 <input type="text" class="chat-search" placeholder="Search conversations...">
             </div>
             <div class="conversation-list">
-                <!-- Conversation 1 - Active -->
-                <div class="conversation-item active" onclick="switchConversation(this, 'rahul')">
-                    <div class="conv-avatar">RK</div>
-                    <div class="conv-info">
-                        <div class="conv-name">Rahul K.</div>
-                        <div class="conv-preview">Sure, ₹900 works for me</div>
-                    </div>
-                    <div class="conv-meta">
-                        <div class="conv-time">10:30 AM</div>
-                        <div class="conv-badge">2</div>
-                    </div>
-                </div>
-                <!-- Conversation 2 -->
-                <div class="conversation-item" onclick="switchConversation(this, 'sneha')">
-                    <div class="conv-avatar" style="background: linear-gradient(135deg, #ec4899, #f97316);">SP</div>
-                    <div class="conv-info">
-                        <div class="conv-name">Sneha P.</div>
-                        <div class="conv-preview">Is the drawing kit still available?</div>
-                    </div>
-                    <div class="conv-meta">
-                        <div class="conv-time">Yesterday</div>
-                    </div>
-                </div>
-                <!-- Conversation 3 -->
-                <div class="conversation-item" onclick="switchConversation(this, 'aman')">
-                    <div class="conv-avatar" style="background: linear-gradient(135deg, #22c55e, #06b6d4);">AS</div>
-                    <div class="conv-info">
-                        <div class="conv-name">Aman S.</div>
-                        <div class="conv-preview">Deal done! See you at the cafeteria</div>
-                    </div>
-                    <div class="conv-meta">
-                        <div class="conv-time">Apr 13</div>
-                    </div>
-                </div>
+                <!-- Populated dynamically by chat.js -->
             </div>
         </div>
 
@@ -77,67 +43,22 @@
             <!-- Chat Header -->
             <div class="chat-header">
                 <div class="chat-header-left" id="chatHeaderLeft">
-                    <div class="conv-avatar">RK</div>
-                    <div class="chat-header-info">
-                        <h4>Rahul K.</h4>
-                        <span>3rd Year ECE • Online</span>
-                    </div>
+                    <!-- Populated dynamically -->
                 </div>
                 <div id="chatHeaderRight" style="display:flex; gap: 0.5rem; align-items: center;">
-                    <span style="font-size: 0.8rem; color:var(--success-color); font-weight:600;">● Online</span>
                 </div>
             </div>
 
             <!-- Item Context Bar -->
             <div class="item-context" id="itemContextBar">
-                <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" alt="Arduino Kit">
-                <div>
-                    <strong>Arduino Uno R3 Starter Kit</strong>
-                    <span class="text-muted"> — Asking ₹1,200</span>
-                </div>
+                <!-- Populated dynamically -->
             </div>
 
             <!-- Messages -->
             <div class="messages-area" id="messagesArea">
-                <div class="message received">
-                    Hey! I saw your listing for the Arduino kit. Is it still available?
-                    <span class="msg-time">10:12 AM</span>
-                </div>
-
-                <div class="message sent">
-                    Yes it is! I used it for the IoT lab last semester. Everything works fine.
-                    <span class="msg-time">10:14 AM</span>
-                </div>
-
-                <div class="message received">
-                    Cool. Does it include the USB cable and the sensor pack?
-                    <span class="msg-time">10:15 AM</span>
-                </div>
-
-                <div class="message sent">
-                    USB cable yes. Sensor pack has 3 out of 5 sensors – the temperature, IR, and ultrasonic ones.
-                    <span class="msg-time">10:17 AM</span>
-                </div>
-
-                <div class="message received">
-                    Hmm, since 2 sensors are missing, would you consider ₹900?
-                    <span class="msg-time">10:20 AM</span>
-                </div>
-
-                <div class="message sent">
-                    Let me think... okay ₹900 sounds fair since they're missing.
-                    <span class="msg-time">10:22 AM</span>
-                </div>
-
-                <!-- Offer Proposal Card -->
-                <div class="offer-card" id="offerCard">
-                    <div style="font-size: 0.875rem; color: var(--text-muted);">Rahul proposed a deal</div>
-                    <div class="offer-amount">₹900</div>
-                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem;">Arduino Uno R3 Starter Kit • COD</div>
-                    <div class="offer-actions">
-                        <button class="offer-accept" id="acceptOfferBtn">✓ Accept Deal</button>
-                        <button class="offer-decline" id="declineOfferBtn">✕ Decline</button>
-                    </div>
+                <div style="text-align:center; padding:4rem; color:var(--text-muted);">
+                    <p style="font-size:2rem;">💬</p>
+                    <p>Select a conversation or browse items to start chatting</p>
                 </div>
             </div>
 

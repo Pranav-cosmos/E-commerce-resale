@@ -20,6 +20,7 @@
                 <a href="../buyer/index.html">Browse</a>
                 <a href="../seller/index.html">Sell</a>
                 <a href="../requests/index.html" class="active">Requests Board</a>
+                <a href="../chat/index.html">💬</a>
                 <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">🌙</button>
             </nav>
         </div>
@@ -34,43 +35,11 @@
             <button class="btn btn-primary" id="openRequestModal">Post a Request</button>
         </div>
 
-        <!-- Request Board Grid -->
-        <div class="product-grid">
-            
-            <div class="product-card" style="padding: 1.5rem; display: block;">
-                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
-                    <span style="background: rgba(59, 130, 246, 0.1); color: var(--primary-color); padding: 0.25rem 0.75rem; border-radius: 1rem; font-size: 0.875rem; font-weight: 600;">Electronics</span>
-                    <span class="text-muted" style="font-size: 0.875rem;">Wanted by Varun (CS)</span>
-                </div>
-                <h3>1080p Monitor</h3>
-                <p class="text-muted" style="margin-bottom: 1.5rem;">Looking for any 22-24 inch monitor for dual screen setup coding. Doesn't need to be high refresh rate.</p>
-                
-                <div style="border-top: 1px solid var(--border-color); padding-top: 1rem; display: flex; justify-content: space-between; align-items: center;">
-                    <div>
-                        <div style="font-size: 0.875rem; color: var(--text-muted);">Willing to pay</div>
-                        <div style="font-size: 1.25rem; font-weight: 700;">₹1500 - ₹3000</div>
-                    </div>
-                    <a href="../chat/index.html?chatId=monreq" class="btn btn-outline" style="padding: 0.5rem 1rem;">I have this!</a>
-                </div>
+        <!-- Request Board Grid — dynamically populated -->
+        <div class="product-grid" id="requestsGrid">
+            <div style="text-align:center; grid-column:1/-1; padding:2rem;">
+                <p class="text-muted">Loading requests...</p>
             </div>
-
-            <div class="product-card" style="padding: 1.5rem; display: block;">
-                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
-                    <span style="background: rgba(59, 130, 246, 0.1); color: var(--primary-color); padding: 0.25rem 0.75rem; border-radius: 1rem; font-size: 0.875rem; font-weight: 600;">Textbooks</span>
-                    <span class="text-muted" style="font-size: 0.875rem;">Wanted by Aditi (IT)</span>
-                </div>
-                <h3>Data Structures by Reema Thareja</h3>
-                <p class="text-muted" style="margin-bottom: 1.5rem;">Need it urgently for the upcoming mid-sems. Any edition from the last 3 years is fine.</p>
-                
-                <div style="border-top: 1px solid var(--border-color); padding-top: 1rem; display: flex; justify-content: space-between; align-items: center;">
-                    <div>
-                        <div style="font-size: 0.875rem; color: var(--text-muted);">Willing to pay</div>
-                        <div style="font-size: 1.25rem; font-weight: 700;">₹200 - ₹350</div>
-                    </div>
-                    <a href="../chat/index.html?chatId=bookreq" class="btn btn-outline" style="padding: 0.5rem 1rem;">I have this!</a>
-                </div>
-            </div>
-
         </div>
     </main>
 
@@ -82,24 +51,34 @@
                 <button class="close-modal" id="closeReqModal">&times;</button>
             </div>
             <div class="modal-body">
-                <form id="reqForm" onsubmit="event.preventDefault(); alert('Request Posted! Sellers will message you if they have it.'); document.getElementById('addRequestModal').classList.remove('active');">
+                <form id="reqForm">
                     <div class="form-group">
-                        <input type="text" placeholder="Item Name (e.g., Soldering Iron)" required>
+                        <label for="reqItemName">Item Name</label>
+                        <input type="text" id="reqItemName" placeholder="Item Name (e.g., Soldering Iron)" required>
                     </div>
                     <div class="form-group">
-                        <select required>
+                        <label for="reqCategory">Category</label>
+                        <select id="reqCategory" required>
                             <option value="">Category</option>
-                            <option>Electronics</option>
-                            <option>Mechanical</option>
-                            <option>Textbooks</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Mechanical">Mechanical</option>
+                            <option value="Textbooks">Textbooks</option>
+                            <option value="Other">Other</option>
                         </select>
                     </div>
                     <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
-                        <input type="number" placeholder="Min ₹" required style="width: 50%;">
-                        <input type="number" placeholder="Max ₹" required style="width: 50%;">
+                        <div style="width:50%;">
+                            <label for="reqMinPrice">Min Budget (₹)</label>
+                            <input type="number" id="reqMinPrice" placeholder="Min ₹" required>
+                        </div>
+                        <div style="width:50%;">
+                            <label for="reqMaxPrice">Max Budget (₹)</label>
+                            <input type="number" id="reqMaxPrice" placeholder="Max ₹" required>
+                        </div>
                     </div>
                     <div class="form-group">
-                        <textarea rows="3" placeholder="Any specific requirements?" required></textarea>
+                        <label for="reqDescription">Details</label>
+                        <textarea rows="3" id="reqDescription" placeholder="Any specific requirements?" required></textarea>
                     </div>
                     <button type="submit" class="btn btn-primary" style="width: 100%;">Create Board Post</button>
                 </form>

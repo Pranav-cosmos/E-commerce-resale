@@ -11,17 +11,24 @@ document.getElementById('sellForm').addEventListener('submit', async function (e
         return;
     }
 
-    // Gather form values
-    const title = document.getElementById('productName').value.trim();
-    const category = document.getElementById('category').value;
-    const price = parseFloat(document.getElementById('price').value);
+    // Gather ALL form values (including the previously ignored fields)
+    const title       = document.getElementById('productName').value.trim();
+    const category    = document.getElementById('category').value;
+    const price       = parseFloat(document.getElementById('price').value);
     const description = document.getElementById('productDesc').value.trim();
+    const brand       = document.getElementById('brand').value.trim() || null;
+    const modelNumber = document.getElementById('model').value.trim() || null;
+    const condition   = document.getElementById('condition').value || null;
+    const age         = document.getElementById('age').value || null;
+    const specs       = document.getElementById('specs').value.trim() || null;
+    const imageUrl    = null; // No file upload — placeholder remains
 
-    // imageUrl is optional — no file upload in the current form, so we leave it null
-    const imageUrl = null;
-
-    if (!title || !category || !price || !description) {
+    if (!title || !category || !description) {
         alert('Please fill in all required fields.');
+        return;
+    }
+    if (!price || price <= 0) {
+        alert('Please enter a valid price greater than 0.');
         return;
     }
 
@@ -32,7 +39,7 @@ document.getElementById('sellForm').addEventListener('submit', async function (e
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${token}`
             },
-            body: JSON.stringify({ title, description, category, price, imageUrl })
+            body: JSON.stringify({ title, description, category, price, imageUrl, brand, modelNumber, condition, age, specs })
         });
 
         const data = await response.json();

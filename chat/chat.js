@@ -4,16 +4,8 @@
 
 const token = localStorage.getItem('cc-jwt-token');
 
-// Decode JWT to get current user ID without extra localStorage keys
-function getCurrentUserId() {
-    if (!token) return null;
-    try {
-        const payload = JSON.parse(atob(token.split('.')[1]));
-        return payload.userId;
-    } catch { return null; }
-}
-
-const currentUserId = getCurrentUserId();
+// Use the stored user-id from localStorage (set on login) instead of decoding JWT client-side
+const currentUserId = parseInt(localStorage.getItem('user-id') || '0', 10);
 
 // ── DOM references ──
 const messagesArea     = document.getElementById('messagesArea');
@@ -61,10 +53,6 @@ const avatarColors = [
 ];
 function avatarBg(i) { return avatarColors[i % avatarColors.length]; }
 
-// Keep the global function name alive so the inline onclick's on
-// the hardcoded HTML don't throw before DOMContentLoaded replaces them.
-window.switchConversation = function() {};
-
 // ── Load conversations from API ──
 async function loadConversations() {
     try {
@@ -75,10 +63,15 @@ async function loadConversations() {
         conversations = await res.json();
         renderSidebar();
 
-        // Auto-open for ?item= deep-link from buyer page
-        const itemId = new URLSearchParams(window.location.search).get('item');
+        // Deep-link support: ?item=ProductId (from Browse page)
+        const params = new URLSearchParams(window.location.search);
+        const itemId = params.get('item');
+        const convId = params.get('conv');
+
         if (itemId) {
             await openOrCreateForProduct(parseInt(itemId));
+        } else if (convId) {
+            await openConversation(parseInt(convId));
         } else if (conversations.length > 0) {
             await openConversation(conversations[0].ConversationId);
         }
@@ -134,7 +127,7 @@ function renderSidebar() {
     });
 }
 
-// ── Open / create conversation for a product ──
+// ── Open / create conversation for a product (from Browse page) ──
 async function openOrCreateForProduct(productId) {
     try {
         const res = await fetch(`${API_URL}/conversations`, {
@@ -143,7 +136,19 @@ async function openOrCreateForProduct(productId) {
             body: JSON.stringify({ productId })
         });
         const data = await res.json();
-        if (!res.ok) { console.error(data.error); return; }
+        if (!res.ok) {
+            console.error(data.error);
+            // If user is the seller, show a friendly message
+            if (data.error === 'Cannot chat with yourself') {
+                messagesArea.innerHTML = `
+                    <div style="text-align:center; padding:4rem; color:var(--text-muted);">
+                        <p style="font-size:2rem;">🙅</p>
+                        <p>This is your own listing. You can't chat with yourself!</p>
+                        <a href="../buyer/index.html" class="btn btn-primary" style="margin-top:1rem;">Browse Other Items</a>
+                    </div>`;
+            }
+            return;
+        }
 
         if (!data.existing) {
             // Reload the list so the new conversation appears in sidebar
@@ -188,17 +193,28 @@ function renderHeader(conv) {
         <div class="conv-avatar" style="background:${avatarBg(idx >= 0 ? idx : 0)}">${initials}</div>
         <div class="chat-header-info">
             <h4>${otherName}</h4>
-            <span>${conv.ProductTitle || 'Chat'}</span>
+            <span>${conv.ProductTitle || 'Direct Chat'}</span>
         </div>`;
-    chatHeaderRight.innerHTML = `<span style="font-size:0.8rem;color:var(--success-color);font-weight:600;">● Online</span>`;
+    chatHeaderRight.innerHTML = `
+        <span style="font-size:0.8rem;color:var(--success-color);font-weight:600;">● Online</span>
+        <button id="deleteChatBtn" title="Delete this conversation" style="background:none;border:1px solid var(--danger-color, #ef4444);color:var(--danger-color, #ef4444);border-radius:0.5rem;padding:0.35rem 0.75rem;cursor:pointer;font-size:0.8rem;font-weight:600;transition:all 0.2s;">🗑 Delete</button>
+    `;
+    document.getElementById('deleteChatBtn').addEventListener('click', () => deleteConversation(conv.ConversationId));
 
-    const img = conv.ProductImage || 'https://via.placeholder.com/100x100?text=No+Image';
-    itemContextBar.innerHTML = `
-        <img src="${img}" alt="${conv.ProductTitle || ''}">
-        <div>
-            <strong>${conv.ProductTitle || 'Product'}</strong>
-            <span class="text-muted"> — Asking ₹${conv.ProductPrice || '?'}</span>
-        </div>`;
+    // Item context bar — only show if there's a product linked
+    if (conv.ProductTitle) {
+        const img = conv.ProductImage || 'https://via.placeholder.com/100x100?text=No+Image';
+        itemContextBar.innerHTML = `
+            <img src="${img}" alt="${conv.ProductTitle || ''}">
+            <div>
+                <strong>${conv.ProductTitle || 'Product'}</strong>
+                <span class="text-muted"> — Asking ₹${conv.ProductPrice || '?'}</span>
+            </div>`;
+        itemContextBar.style.display = '';
+    } else {
+        itemContextBar.innerHTML = '';
+        itemContextBar.style.display = 'none';
+    }
 }
 
 // ── Render messages ──
@@ -228,6 +244,8 @@ function renderMessages(messages, conv) {
                 <div style="font-size:0.875rem;color:var(--text-muted);">${mine ? 'You' : msg.SenderName} proposed a deal</div>
                 <div class="offer-amount">₹${parseInt(msg.MessageText).toLocaleString()}</div>
                 <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.5rem;">${conv.ProductTitle || 'Item'} • COD</div>`;
+
+            // Only show accept/decline buttons for the OTHER person when conversation is still active
             if (!mine && conv.Status === 'active') {
                 const actions = document.createElement('div');
                 actions.className = 'offer-actions';
@@ -248,17 +266,32 @@ function renderMessages(messages, conv) {
         messagesArea.appendChild(el);
     });
 
-    // If contact was revealed, show a combined card
+    // If contact was revealed (deal accepted), show contact card for BOTH users
     if (conv.ContactRevealed) {
-        const otherName  = (conv.BuyerId === currentUserId) ? conv.SellerName : conv.BuyerName;
-        const otherPhone = (conv.BuyerId === currentUserId) ? conv.SellerPhone : conv.BuyerPhone;
+        const isBuyer = conv.BuyerId === currentUserId;
+        const otherName  = isBuyer ? conv.SellerName : conv.BuyerName;
+        const otherPhone = isBuyer ? conv.SellerPhone : conv.BuyerPhone;
+        const myName     = isBuyer ? conv.BuyerName : conv.SellerName;
+        const myPhone    = isBuyer ? conv.BuyerPhone : conv.SellerPhone;
+
         const card = document.createElement('div');
         card.className = 'contact-reveal';
         card.innerHTML = `
-            <h4>🔓 Contact Details Revealed</h4>
-            <p style="margin-bottom:0.5rem"><strong>${otherName}</strong></p>
-            <p class="phone-number">📞 ${otherPhone}</p>
-            <p style="margin-top:1rem;font-size:0.8rem;color:var(--text-muted);">
+            <h4>🔓 Deal Accepted — Contact Details Revealed</h4>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:1rem; text-align:left;">
+                <div>
+                    <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.25rem;">Their Contact</div>
+                    <p style="margin-bottom:0.25rem"><strong>${otherName}</strong></p>
+                    <p class="phone-number">📞 ${otherPhone}</p>
+                </div>
+                <div>
+                    <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.25rem;">Your Contact (shared)</div>
+                    <p style="margin-bottom:0.25rem"><strong>${myName}</strong></p>
+                    <p class="phone-number">📞 ${myPhone}</p>
+                </div>
+            </div>
+            ${conv.AgreedPrice ? `<p style="margin-top:1rem;font-weight:700;color:var(--success-color);">Agreed Price: ₹${Number(conv.AgreedPrice).toLocaleString()}</p>` : ''}
+            <p style="margin-top:0.75rem;font-size:0.8rem;color:var(--text-muted);">
                 Meet on campus to complete COD. Inspect the item before paying.
             </p>`;
         messagesArea.appendChild(card);
@@ -306,27 +339,60 @@ function appendSystemMessage(text) {
     messagesArea.appendChild(el);
 }
 
-// ── Accept / Decline offers ──
+// ── Accept offer — calls server endpoint to update status + reveal contacts ──
 async function acceptOffer(price) {
     if (!currentConversationId) return;
     try {
-        await fetch(`${API_URL}/conversations/${currentConversationId}/messages`, {
+        const res = await fetch(`${API_URL}/conversations/${currentConversationId}/accept`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-            body: JSON.stringify({ messageText: `🎉 Deal accepted for ₹${parseInt(price).toLocaleString()}!`, messageType: 'system' })
+            body: JSON.stringify({ price: parseInt(price) })
         });
+        if (!res.ok) {
+            const err = await res.json();
+            console.error('Accept failed:', err);
+            return;
+        }
+        // Reload the conversation to show updated state + contact card
         await openConversation(currentConversationId);
     } catch (err) { console.error(err); }
 }
 
+// ── Delete a conversation ──
+async function deleteConversation(convId) {
+    if (!confirm('Are you sure you want to delete this conversation? This cannot be undone.')) return;
+    try {
+        const res = await fetch(`${API_URL}/conversations/${convId}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) {
+            const err = await res.json();
+            alert(err.error || 'Failed to delete conversation');
+            return;
+        }
+        // Reload everything
+        currentConversationId = null;
+        currentConversationData = null;
+        await loadConversations();
+    } catch (err) { console.error(err); }
+}
+
+// ── Decline offer — inserts system message, conversation stays active ──
 async function declineOffer() {
     if (!currentConversationId) return;
     try {
-        await fetch(`${API_URL}/conversations/${currentConversationId}/messages`, {
+        const res = await fetch(`${API_URL}/conversations/${currentConversationId}/decline`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-            body: JSON.stringify({ messageText: 'Offer was declined. Continue negotiating.', messageType: 'system' })
+            body: JSON.stringify({})
         });
+        if (!res.ok) {
+            const err = await res.json();
+            console.error('Decline failed:', err);
+            return;
+        }
+        // Reload — offer buttons will be gone (system message added), chat stays active
         await openConversation(currentConversationId);
     } catch (err) { console.error(err); }
 }
@@ -335,7 +401,10 @@ async function declineOffer() {
 sendMsgBtn.addEventListener('click', sendMessage);
 chatInput.addEventListener('keypress', e => { if (e.key === 'Enter') sendMessage(); });
 
-proposeOfferBtn.addEventListener('click', () => proposeOfferModal.classList.add('active'));
+proposeOfferBtn.addEventListener('click', () => {
+    if (!currentConversationId) return;
+    proposeOfferModal.classList.add('active');
+});
 closeProposeModal.addEventListener('click', () => proposeOfferModal.classList.remove('active'));
 proposeOfferModal.addEventListener('click', e => {
     if (e.target === proposeOfferModal) proposeOfferModal.classList.remove('active');
@@ -361,6 +430,5 @@ proposeForm.addEventListener('submit', async (e) => {
 
 // ── Init ──
 document.addEventListener('DOMContentLoaded', () => {
-    messagesArea.innerHTML = '';   // clear hardcoded HTML messages
     loadConversations();
 });

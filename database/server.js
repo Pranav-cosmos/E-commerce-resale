@@ -139,14 +139,19 @@ app.get('/api/products', authenticateToken, async (req, res) => {
 
 // Create new product (Protected)
 app.post('/api/products', authenticateToken, async (req, res) => {
-    const { title, description, category, price, imageUrl } = req.body;
-    const sellerId = req.user.userId; // safely pulled from their decoded JWT token
+    const { title, description, category, price, imageUrl, brand, modelNumber, condition, age, specs } = req.body;
+    const sellerId = req.user.userId;
+
+    if (!title || !category || !price || price <= 0) {
+        return res.status(400).json({ error: 'Title, category, and a valid price are required.' });
+    }
 
     try {
         const [result] = await pool.execute(
-            `INSERT INTO Products (SellerId, Title, Description, Category, Price, ImageUrl)
-             VALUES (?, ?, ?, ?, ?, ?)`,
-            [sellerId, title, description, category, price, imageUrl]
+            `INSERT INTO Products (SellerId, Title, Description, Category, Price, ImageUrl, Brand, ModelNumber, ItemCondition, ItemAge, TechnicalSpecs)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [sellerId, title, description, category, price, imageUrl || null,
+             brand || null, modelNumber || null, condition || null, age || null, specs || null]
         );
         res.status(201).json({ success: true, newProductId: result.insertId });
     } catch (err) {
@@ -338,6 +343,15 @@ app.post('/api/requests', authenticateToken, async (req, res) => {
     }
 
     try {
+        // Spam guard: max 5 open requests per user
+        const [existing] = await pool.execute(
+            "SELECT COUNT(*) AS cnt FROM ItemRequests WHERE UserId = ? AND Status = 'open'",
+            [userId]
+        );
+        if (existing[0].cnt >= 5) {
+            return res.status(400).json({ error: 'You already have 5 open requests. Close one before posting more.' });
+        }
+
         const [result] = await pool.execute(
             `INSERT INTO ItemRequests (UserId, ItemName, Category, MinPrice, MaxPrice, Description)
              VALUES (?, ?, ?, ?, ?, ?)`,
@@ -350,28 +364,56 @@ app.post('/api/requests', authenticateToken, async (req, res) => {
     }
 });
 
+// Delete (close) your own request
+app.delete('/api/requests/:id', authenticateToken, async (req, res) => {
+    const userId = req.user.userId;
+    const reqId  = req.params.id;
+    try {
+        const [rows] = await pool.execute(
+            'SELECT * FROM ItemRequests WHERE RequestId = ? AND UserId = ?',
+            [reqId, userId]
+        );
+        if (rows.length === 0) return res.status(403).json({ error: 'Not your request.' });
+
+        await pool.execute("UPDATE ItemRequests SET Status = 'closed' WHERE RequestId = ?", [reqId]);
+        res.json({ success: true });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Failed to delete request' });
+    }
+});
+
 
 // --- OFFER ACCEPT / DECLINE ROUTES ---
 
-// Accept an offer in a conversation
+// Accept an offer in a conversation — SELLER ONLY
 app.post('/api/conversations/:id/accept', authenticateToken, async (req, res) => {
     const userId = req.user.userId;
     const convId = req.params.id;
     const { price } = req.body;
 
     try {
-        // Verify membership
+        // Verify membership and that the user is the SELLER
         const [conv] = await pool.execute(
             'SELECT * FROM ChatConversations WHERE ConversationId = ? AND (BuyerId = ? OR SellerId = ?)',
             [convId, userId, userId]
         );
         if (conv.length === 0) return res.status(403).json({ error: 'Not your conversation' });
+        if (conv[0].SellerId !== userId) return res.status(403).json({ error: 'Only the seller can accept an offer.' });
 
         // Update conversation status
         await pool.execute(
             'UPDATE ChatConversations SET Status = ?, AgreedPrice = ?, ContactRevealed = TRUE WHERE ConversationId = ?',
             ['agreed', price || null, convId]
         );
+
+        // Mark the product as sold (if this conversation is linked to a product)
+        if (conv[0].ProductId) {
+            await pool.execute(
+                "UPDATE Products SET Status = 'sold' WHERE ProductId = ?",
+                [conv[0].ProductId]
+            );
+        }
 
         // Insert system message
         await pool.execute(
@@ -396,18 +438,19 @@ app.post('/api/conversations/:id/accept', authenticateToken, async (req, res) =>
     }
 });
 
-// Decline an offer in a conversation
+// Decline an offer in a conversation — SELLER ONLY
 app.post('/api/conversations/:id/decline', authenticateToken, async (req, res) => {
     const userId = req.user.userId;
     const convId = req.params.id;
 
     try {
-        // Verify membership
+        // Verify membership and that the user is the SELLER
         const [conv] = await pool.execute(
             'SELECT * FROM ChatConversations WHERE ConversationId = ? AND (BuyerId = ? OR SellerId = ?)',
             [convId, userId, userId]
         );
         if (conv.length === 0) return res.status(403).json({ error: 'Not your conversation' });
+        if (conv[0].SellerId !== userId) return res.status(403).json({ error: 'Only the seller can decline an offer.' });
 
         // Insert system message — conversation stays active
         await pool.execute(
